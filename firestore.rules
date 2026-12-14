@@ -1,0 +1,19 @@
+rules_version = '2';
+
+// App 2 — Pedidos y Entregas.
+// Cada negocio vive bajo `negocios/{negocioId}` y el negocioId es el UID
+// del usuario autenticado; los pedidos van en la subcolección `pedidos`.
+// Un usuario solo lee y escribe su propio negocio; el cliente nunca es
+// la única barrera: estas reglas son las que lo hacen cumplir en el
+// servidor.
+// Se publican en consola (Firestore > Reglas) o con:
+//   firebase deploy --only firestore:rules
+// (proyecto `app2-pedidos-entregas`).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /negocios/{negocioId}/{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == negocioId;
+    }
+  }
+}
